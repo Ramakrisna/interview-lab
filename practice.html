@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Interview Lab · Coding &amp; design practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, exact, a practice instrument, not a poster
+   IDEA: a stopwatch-and-workbench: you pick a problem, start the clock, work, then open the answer drawer
+   PICTURE: the timer readout with a long horizontal scale that fills toward the time limit
+   COLOUR and TYPE: aluminium ground, black ink, one orange pointer; Geist + Geist Mono
+   LAYOUT: problem rail on the left, workbench on the right; stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f7f7f8,#1c1d20);--ink:light-dark(#111,#ececee);--mute:light-dark(#5b5e66,#9a9da6);--line:light-dark(#cfd1d6,#2e3035);--acc:#ff4f00;--code:light-dark(#1a1b1e,#0c0d0f);--codeink:#e8e8ea;--ok:light-dark(#1d7a46,#4cc483)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;font-weight:700;margin:0 0 8px;text-wrap:balance}
+h2{font-size:28px;line-height:1.15;margin:0 0 6px;text-wrap:balance}
+h3{font-size:18px;margin:26px 0 8px}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);max-width:70ch;margin:0}
+.grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 64px}
+nav{position:sticky;top:16px;align-self:start;display:flex;flex-direction:column;gap:6px}
+nav .grp{font-size:13px;color:var(--mute);margin:14px 0 2px}
+nav button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:8px;padding:10px 12px;min-height:44px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+nav button:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav button[aria-current=true]{border-color:var(--ink);box-shadow:inset 3px 0 0 var(--acc)}
+nav .done{color:var(--ok);font-size:13px;white-space:nowrap}
+main{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,36px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.tag{font-size:13px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);color:var(--mute)}
+.timer{border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 22px;background:var(--bg)}
+.read{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.read b{font:500 clamp(36px,6vw,52px)/1 "Geist Mono",monospace;font-variant-numeric:tabular-nums}
+.read span{color:var(--mute);font-size:14px}
+.scale{position:relative;height:26px;margin:14px 0 12px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 10%)}
+.scale i{position:absolute;left:0;bottom:0;height:6px;background:var(--ink);border-radius:3px;transition:width .4s}
+.scale.over i{background:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button.b{font:500 15px Geist,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.b.pri{background:var(--ink);color:var(--bg)}
+button.b.acc{background:var(--acc);border-color:var(--acc);color:#fff}
+button.b:disabled{opacity:.4;cursor:default}
+.ex{background:var(--bg);border-radius:8px;padding:10px 14px;font:14px/1.5 "Geist Mono",monospace;white-space:pre-wrap;margin:8px 0}
+.hint{border-left:3px solid var(--acc);padding:8px 14px;margin:10px 0;background:var(--bg);border-radius:0 8px 8px 0}
+.sol{border-top:1px solid var(--line);margin-top:26px;padding-top:4px}
+.analogy{background:light-dark(#fff1ea,#2a1a12);border-radius:10px;padding:12px 16px;margin:12px 0}
+.analogy::before{content:"Think of it like this: ";font-weight:700}
+.cw{position:relative;margin:10px 0}
+pre{overflow-x:auto;background:var(--code);color:var(--codeink);border-radius:10px;padding:16px;font:14px/1.55 "Geist Mono",monospace;margin:0}
+.copy{position:absolute;top:8px;right:8px;font:13px Geist,sans-serif;min-height:32px;padding:0 10px;border-radius:6px;border:1px solid #444;background:#26272b;color:#ddd;cursor:pointer}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute)}
+ul,ol{padding-left:22px}li{margin:4px 0}
+.diagram{background:var(--bg);border-radius:10px;padding:14px;overflow-x:auto;font:13px/1.45 "Geist Mono",monospace;white-space:pre;margin:10px 0}
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:18px}
+.week div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.week b{display:block}
+.note{font-size:13px;color:var(--mute)}
+code{font-family:"Geist Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+.ed textarea{display:block;width:100%;min-height:300px;resize:vertical;background:var(--code);color:var(--codeink);border:1px solid var(--line);border-radius:10px;padding:14px;font:14px/1.55 "Geist Mono",monospace;tab-size:4;white-space:pre;overflow:auto;caret-color:var(--acc)}
+.ed textarea.notes{white-space:pre-wrap;min-height:220px;font-family:Geist,sans-serif;font-size:16px}
+.ed textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#out{margin-top:12px}
+.sum{font-weight:700;margin:0 0 8px}.sum.pass{color:var(--ok)}.sum.fail,.bad{color:var(--acc)}
+.tr{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0;background:var(--bg);font-size:14px}
+.tr .l{display:flex;justify-content:space-between;gap:10px}.tr .l span{white-space:nowrap;color:var(--mute)}
+.tr .v{font:13px/1.5 "Geist Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--mute);margin-top:4px}
+.tr pre,#out>pre{margin-top:6px;font-size:13px}
+.cx{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:8px}.cx label{display:flex;align-items:center;gap:6px;font-weight:500}.cx span{font:500 16px "Geist Mono",monospace}
+.cx input{font:16px "Geist Mono",monospace;width:9em;min-height:40px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea.why{display:block;width:100%;font:16px/1.5 Geist,sans-serif;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.cx input:focus-visible,textarea.why:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#mout{margin-top:12px}.verd{display:grid;gap:6px;margin:0 0 10px}.verd div{background:var(--bg);border-radius:8px;padding:8px 12px}
+.verd b{font-family:"Geist Mono",monospace}.ok{color:var(--ok)}.no{color:var(--acc)}
+.mt td,.mt th{font-size:14px;padding:6px 8px}.mt td.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.bar{height:8px;border-radius:4px;background:var(--ink);min-width:2px}
+.po{margin-top:8px}.po span{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}.po pre{border-left:3px solid var(--acc)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}nav{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px}nav .grp{display:none}nav button{flex:none}}
+@media(prefers-reduced-motion:reduce){.scale i{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<p style="margin:0 0 .6em"><a href="index.html" style="color:inherit;font-weight:600">&larr; Interview Lab: infra units &amp; Working with AI</a></p>
+<h1>One week of interview practice: 7 coding problems, 2 architecture problems</h1>
+<p class="lede">Pick a problem, start the clock, and solve it in Python before you open anything. Hints come one at a time. The full solution stays hidden until you say you've tried. Mark a problem solved and the rail keeps track (on this browser only).</p>
+<div class="week" id="week"></div>
+</div></header>
+<div class="grid">
+<nav id="nav" aria-label="Problems"></nav>
+<main id="main" aria-live="polite"></main>
+</div>
+<script type="text/js-worker" id="wk">
+let py=null;
+function patchFetch(g){if(g.__pf)return;g.__pf=1;const of=g.fetch.bind(g);g.fetch=(u,...a)=>{const s=String(u&&u.url||u);if(s.endsWith('python_stdlib.zip')){const b=atob(g.STDLIB_B64);const arr=new Uint8Array(b.length);for(let i=0;i<b.length;i++)arr[i]=b.charCodeAt(i);return Promise.resolve(new Response(arr,{status:200,headers:{'Content-Type':'application/zip'}}))}return of(u,...a)}}
+onmessage=async e=>{const d=e.data;
+if(d.type==='init'){try{importScripts(d.indexURL+'stdlib.js',d.indexURL+'pyodide.js');patchFetch(self);postMessage({type:'stage',msg:'Starting Python…'});py=await loadPyodide({indexURL:d.indexURL});postMessage({type:'ready'})}catch(err){postMessage({type:'fail',error:String(err)})}return}
+try{py.globals.set('GUARD',true);py.globals.set('USER_CODE',d.code);py.globals.set('TESTS_JSON',d.tests);py.globals.set('SPEC_JSON',d.spec||'{}');const r=await py.runPythonAsync(d.harness);postMessage({type:'result',data:r})}catch(err){postMessage({type:'result',error:String(err)})}};
+</script>
+<script type="text/python" id="harness">
+import json, sys, io, time, traceback
+
+def _tb(e):
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename in ("solution.py", "test")]
+    text = "".join(traceback.format_list(frames)) + "".join(traceback.format_exception_only(type(e), e))
+    return text.strip()
+
+def _valid_order(n, pre, order):
+    if not isinstance(order, list) or len(order) != n or sorted(order) != list(range(n)):
+        return False
+    pos = {c: i for i, c in enumerate(order)}
+    return all(pos[b] < pos[a] for a, b in pre)
+
+def _cap(s, limit=3000):
+    return s if len(s) <= limit else s[:limit] + f"\n… ({len(s) - limit:,} more characters hidden)"
+
+def _short(v, limit=300):
+    s = v if isinstance(v, str) else repr(v)
+    return s if len(s) <= limit else s[:limit] + " …"
+
+_guard = bool(globals().get("GUARD", False))
+_deadline = [0.0]
+_count = [0]
+
+def _local(frame, event, arg):
+    _count[0] += 1
+    if _count[0] % 5000 == 0 and time.perf_counter() > _deadline[0]:
+        raise TimeoutError("stopped after 10 seconds: an infinite loop, or too slow for this input")
+    return _local
+
+def _tracer(frame, event, arg):
+    if frame.f_code.co_filename in ("solution.py", "test"):
+        return _local
+    return None
+
+def _arm():
+    if _guard:
+        _deadline[0] = time.perf_counter() + 10
+        sys.settrace(_tracer)
+
+_out = io.StringIO()
+_old = sys.stdout
+sys.stdout = _out
+_result = {"load_error": None, "tests": []}
+try:
+    _ns = {"__name__": "solution"}
+    _arm()
+    try:
+        exec(compile(USER_CODE, "solution.py", "exec"), _ns)
+    except BaseException as e:
+        _result["load_error"] = _tb(e)
+    if _result["load_error"] is None:
+        for t in json.loads(TESTS_JSON):
+            env = dict(_ns)
+            env["_valid_order"] = _valid_order
+            row = {"label": t["label"]}
+            _buf = io.StringIO()
+            sys.stdout = _buf
+            start = time.perf_counter()
+            _arm()
+            try:
+                exec(compile(t["code"], "test", "exec"), env)
+                row["ok"] = bool(env.get("ok"))
+                row["got"] = _short(env.get("got"))
+                row["expected"] = env.get("expected_text") or _short(env.get("expected"))
+            except BaseException as e:
+                row["ok"] = False
+                row["error"] = _tb(e)
+            row["ms"] = round((time.perf_counter() - start) * 1000)
+            sys.settrace(None)
+            sys.stdout = _out
+            if _buf.getvalue():
+                row["stdout"] = _cap(_buf.getvalue())
+            _result["tests"].append(row)
+            if "TimeoutError" in row.get("error", ""):
+                break
+    _all = json.loads(TESTS_JSON)
+    for t in _all[len(_result["tests"]):]:
+        if _result["load_error"] is None:
+            _result["tests"].append({"label": t["label"], "ok": False, "ms": 0, "error": "skipped: an earlier test timed out"})
+finally:
+    sys.settrace(None)
+    sys.stdout = _old
+_result["stdout"] = _cap(_out.getvalue(), 6000)
+json.dumps(_result)
+</script>
+<script type="text/python" id="measure">
+import json, sys, io, time, math, random, traceback, gc
+
+def _tb(e):
+    frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename in ("solution.py", "measure")]
+    return ("".join(traceback.format_list(frames)) + "".join(traceback.format_exception_only(type(e), e))).strip()
+
+def _slope(rows, key, floor):
+    pts = [(math.log2(r["n"]), math.log2(r[key])) for r in rows[-5:] if r.get(key) is not None and r[key] > floor]
+    if len(pts) < 3:
+        return None
+    mx = sum(x for x, _ in pts) / len(pts)
+    my = sum(y for _, y in pts) / len(pts)
+    den = sum((x - mx) ** 2 for x, _ in pts)
+    return sum((x - mx) * (y - my) for x, y in pts) / den if den else None
+
+_spec = json.loads(SPEC_JSON)
+_out = io.StringIO()
+_old = sys.stdout
+sys.stdout = _out
+_res = {"load_error": None, "rows": [], "note": None, "stopped": None, "mem": True}
+try:
+    _ns = {"__name__": "solution"}
+    try:
+        exec(compile(USER_CODE, "solution.py", "exec"), _ns)
+    except BaseException as e:
+        _res["load_error"] = _tb(e)
+    if _res["load_error"] is None:
+        env = dict(_ns)
+        env["random"] = random
+        exec(compile(_spec["setup"], "measure", "exec"), env)
+        make, fresh, run = env["make"], env["fresh"], env["run"]
+        try:
+            import tracemalloc
+        except Exception:
+            tracemalloc = None
+            _res["mem"] = False
+        n, prev, began = _spec["start"], None, time.perf_counter()
+        try:
+            while n <= _spec["max"]:
+                random.seed(n)
+                base = make(n)
+                a = fresh(base)
+                t0 = time.perf_counter()
+                result = run(a)
+                first = time.perf_counter() - t0
+                if prev is None and result is None and _spec.get("needs_result", True):
+                    _res["note"] = "Your function returned None, so these numbers measure an unfinished function. Finish it, then measure again."
+                reps = max(1, min(200, math.ceil(0.03 / max(first, 1e-5))))
+                rounds = 3 if first < 0.3 else 1
+                per = first
+                gc.disable()
+                try:
+                    for _ in range(rounds):
+                        copies = [fresh(base) for _ in range(reps)]
+                        t0 = time.perf_counter()
+                        for c in copies:
+                            run(c)
+                        per = min(per, (time.perf_counter() - t0) / reps)
+                        del copies
+                finally:
+                    gc.enable()
+                kb = None
+                if tracemalloc and per < 0.5:
+                    c = fresh(base)
+                    tracemalloc.start()
+                    run(c)
+                    kb = tracemalloc.get_traced_memory()[1] / 1024
+                    tracemalloc.stop()
+                _res["rows"].append({"n": n, "ms": per * 1000, "kb": kb})
+                predicted = per * (per / prev) if prev else per * 2
+                if per > 1.5 or predicted > 3 or time.perf_counter() - began > 12:
+                    if n * 2 <= _spec["max"]:
+                        _res["stopped"] = n
+                    break
+                prev, n = per, n * 2
+        except BaseException as e:
+            _res["load_error"] = "Your code raised an error while being measured (run the tests first):\n" + _tb(e)
+        _res["tslope"] = _slope(_res["rows"], "ms", 0.02)
+        kbs = [r["kb"] for r in _res["rows"] if r["kb"] is not None]
+        _res["mconst"] = bool(kbs) and max(kbs) < 4
+        _res["mslope"] = None if _res["mconst"] else _slope(_res["rows"], "kb", 4)
+finally:
+    sys.stdout = _old
+_res["printed"] = len(_out.getvalue()) > 0
+json.dumps(_res)
+</script>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const code=(s,lang='python')=>`<div class="cw"><button class="copy" data-copy>Copy</button><pre><code data-lang="${lang}">${esc(s.trim())}</code></pre></div>`;
+const P=[
+{id:'p1',kind:'Coding',title:'Top K frequent elements',pattern:'Hash map + bucket sort / heap',diff:'Medium',mins:20,
+body:`<p>Given an integer array <code>nums</code> and an integer <code>k</code>, return the <code>k</code> most frequent elements, in any order. The answer is guaranteed to be unique.</p>
+<div class="ex">nums = [1,1,1,2,2,3], k = 2  →  [1, 2]
+nums = [4,4,-1,-1,-1,7], k = 1 →  [-1]</div>
+<p class="note">Constraints: 1 ≤ len(nums) ≤ 10⁵. Your interviewer will ask: can you beat O(n log n)?</p>`,
+hints:['Counting is the easy part: one pass with a dict (or <code>Counter</code>). The question is how to pick the top k without sorting everything.','A number can appear at most n times. What if you made a list of n+1 "buckets", where bucket i holds the numbers that appear exactly i times?'],
+sol:`<h3>Approach</h3><p>Count each number, then put numbers into buckets indexed by their count. Walk the buckets from highest count down and collect until you have k.</p>
+<div class="analogy">sorting mail into pigeonholes numbered 1 to n. You never compare two letters; you just drop each into the hole for its count, then read the holes from the top.</div>
+${code(`from collections import Counter
+
+def top_k_frequent(nums: list[int], k: int) -> list[int]:
+    count = Counter(nums)
+    buckets = [[] for _ in range(len(nums) + 1)]   # index = frequency
+    for num, freq in count.items():
+        buckets[freq].append(num)
+
+    result = []
+    for freq in range(len(buckets) - 1, 0, -1):
+        for num in buckets[freq]:
+            result.append(num)
+            if len(result) == k:
+                return result
+    return result`)}
+<h3>Complexity</h3><p>O(n) time, O(n) space.</p>
+<h3>Alternative worth saying out loud</h3>
+${code(`import heapq
+def top_k_frequent(nums, k):
+    count = Counter(nums)
+    return heapq.nlargest(k, count.keys(), key=count.get)   # O(n log k)`)}
+<p>The heap version is O(n log k) and is the better answer when the data is a <em>stream</em>: keep a min-heap of size k and evict the smallest.</p>
+<h3>Pitfalls</h3><ul><li>Sorting the whole counter (<code>sorted(count, key=...)</code>) works but is O(n log n); say it first as a baseline, then improve.</li><li>Bucket list must be size <code>len(nums)+1</code>, not <code>len(count)</code>.</li></ul>
+<h3>Likely follow-ups</h3><ul><li>Top k over a stream that never ends → min-heap of size k, or Count-Min Sketch if memory is tight.</li><li>Top k across many servers → each computes local counts, merge counts (not local top-k lists, which can be wrong).</li></ul>`},
+
+{id:'p2',kind:'Coding',title:'Longest substring without repeating characters',pattern:'Sliding window',diff:'Medium',mins:20,
+body:`<p>Given a string <code>s</code>, return the length of the longest substring with no repeated characters.</p>
+<div class="ex">"abcabcbb" → 3   ("abc")
+"bbbbb"    → 1   ("b")
+"pwwkew"   → 3   ("wke")
+"abba"     → 2   (a good trap case)</div>`,
+hints:['Keep a window <code>[left, right]</code> that never contains a duplicate. Move <code>right</code> one step at a time.','When you see a character you have already seen, jump <code>left</code> to just past its last position, but only if that position is inside the current window. Try "abba" by hand.'],
+sol:`<h3>Approach</h3><p>Expand the right edge one character at a time. Store the last index of each character. If the new character was last seen inside the window, move the left edge past it. Track the best window length.</p>
+<div class="analogy">a caterpillar crawling along the string. The head always moves forward; when the head lands on a letter already inside its body, the tail snaps forward to just past that letter. The tail never moves backward.</div>
+${code(`def length_of_longest_substring(s: str) -> int:
+    last_seen = {}
+    left = best = 0
+    for right, ch in enumerate(s):
+        if ch in last_seen and last_seen[ch] >= left:
+            left = last_seen[ch] + 1
+        last_seen[ch] = right
+        best = max(best, right - left + 1)
+    return best`)}
+<h3>Complexity</h3><p>O(n) time; O(min(n, alphabet)) space.</p>
+<h3>Pitfalls</h3><ul><li>Dropping the <code>&gt;= left</code> check. On "abba", when the second <code>a</code> arrives, its old index 0 is already outside the window; without the check, <code>left</code> jumps backward to 1 and you return 3.</li><li>Off-by-one in the length: it's <code>right - left + 1</code>.</li></ul>
+<h3>Reusable template</h3><p>Most "longest/shortest substring with property X" problems are this same window: grow right, shrink left while the window breaks the rule, record the answer. Variants: at most K distinct characters, minimum window substring.</p>`},
+
+{id:'p3',kind:'Coding',title:'Merge overlapping intervals',pattern:'Sort + sweep',diff:'Medium',mins:15,
+body:`<p>Given a list of intervals <code>[start, end]</code>, merge all overlapping ones and return the result.</p>
+<div class="ex">[[1,3],[2,6],[8,10],[15,18]] → [[1,6],[8,10],[15,18]]
+[[1,4],[4,5]]                 → [[1,5]]     (touching counts)
+[[1,10],[2,3]]                → [[1,10]]    (nested)</div>`,
+hints:['If the intervals were sorted by start time, overlaps would only ever happen between neighbours.','After sorting, compare each interval to the last one you kept. Overlap means <code>start &lt;= last_end</code>.'],
+sol:`<h3>Approach</h3><p>Sort by start. Walk through; if the current interval starts before the last merged one ends, extend that one's end. Otherwise start a new merged interval.</p>
+<div class="analogy">laying meeting bookings on a calendar in order of start time. You keep stretching the current block while the next meeting starts before it ends; a gap means a new block.</div>
+${code(`def merge(intervals: list[list[int]]) -> list[list[int]]:
+    intervals.sort(key=lambda iv: iv[0])
+    merged = []
+    for start, end in intervals:
+        if merged and start <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return merged`)}
+<h3>Complexity</h3><p>O(n log n) for the sort, O(n) for the sweep.</p>
+<h3>Pitfalls</h3><ul><li>Writing <code>merged[-1][1] = end</code> instead of <code>max(...)</code>: breaks on nested intervals like [1,10],[2,3].</li><li>Ask whether touching intervals ([1,4],[4,5]) count as overlapping. Asking is a senior signal.</li><li><code>sort()</code> mutates the input; mention it, or use <code>sorted()</code>.</li></ul>
+<h3>Likely follow-ups</h3><ul><li><b>Meeting rooms II</b> (minimum rooms needed): sort by start, keep a min-heap of end times; pop when the earliest end ≤ current start; answer is the max heap size.</li><li>Insert one new interval into an already sorted, merged list in O(n).</li></ul>`},
+
+{id:'p4',kind:'Coding',title:'Course schedule (dependency order)',pattern:'Graph · topological sort',diff:'Medium',mins:25,
+body:`<p>There are <code>n</code> courses labelled 0..n-1. <code>prerequisites[i] = [a, b]</code> means you must take <code>b</code> before <code>a</code>. Return any valid order to take all courses, or an empty list if it's impossible.</p>
+<div class="ex">n = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]
+→ [0, 1, 2, 3]   (or [0, 2, 1, 3])
+
+n = 2, prerequisites = [[1,0],[0,1]]
+→ []             (cycle)</div>`,
+hints:['Model it as a directed graph: edge <code>b → a</code>. Which courses can you take right now?','Courses with zero unmet prerequisites (in-degree 0) go first. When you "take" one, decrement the in-degree of everything that depended on it. If you can\'t take all n, there is a cycle.'],
+sol:`<h3>Approach (Kahn's algorithm)</h3><p>Build an adjacency list and an in-degree count. Start a queue with every in-degree-0 node. Pop, append to the order, and decrement neighbours; any neighbour that reaches 0 joins the queue. If the order has fewer than n nodes, a cycle blocked the rest.</p>
+<div class="analogy">getting dressed. Socks before shoes, shirt before jacket. You can always put on anything whose prerequisites are already on; if shoes needed socks and socks needed shoes, you'd be stuck forever. That "stuck" is the cycle.</div>
+${code(`from collections import deque
+
+def find_order(n: int, prerequisites: list[list[int]]) -> list[int]:
+    graph = [[] for _ in range(n)]
+    indegree = [0] * n
+    for course, pre in prerequisites:
+        graph[pre].append(course)
+        indegree[course] += 1
+
+    queue = deque(i for i in range(n) if indegree[i] == 0)
+    order = []
+    while queue:
+        node = queue.popleft()
+        order.append(node)
+        for nxt in graph[node]:
+            indegree[nxt] -= 1
+            if indegree[nxt] == 0:
+                queue.append(nxt)
+
+    return order if len(order) == n else []`)}
+<h3>Complexity</h3><p>O(V + E) time and space.</p>
+<h3>Pitfalls</h3><ul><li>Reversing the edge direction: <code>[a, b]</code> means b → a.</li><li>Forgetting isolated courses with no edges; the initial queue covers them.</li><li>DFS alternative needs three colours (unvisited / visiting / done) to detect cycles; two colours is the classic bug.</li></ul>
+<h3>Why interviewers like it for backend roles</h3><p>Same algorithm as ordering DB migrations, build steps, Airflow DAG tasks, or service start-up dependencies. Mentioning that connects the puzzle to real work.</p>`},
+
+{id:'p5',kind:'Coding',title:'LRU cache',pattern:'Design · hash map + linked list',diff:'Medium',mins:30,
+body:`<p>Design a class <code>LRUCache(capacity)</code> with:</p><ul><li><code>get(key)</code> → the value, or -1 if missing</li><li><code>put(key, value)</code> → insert or update; if over capacity, evict the <b>least recently used</b> key</li></ul><p>Both must run in O(1) average time.</p>
+<div class="ex">c = LRUCache(2)
+c.put(1, 1); c.put(2, 2)
+c.get(1)        → 1      (1 is now most recent)
+c.put(3, 3)     # evicts key 2
+c.get(2)        → -1
+c.put(4, 4)     # evicts key 1
+c.get(1), c.get(3), c.get(4) → -1, 3, 4</div>`,
+hints:['A dict gives O(1) lookup, but not "which key is oldest". What structure gives O(1) move-to-front and O(1) remove-from-back?','Doubly linked list ordered by recency + dict from key to node. Dummy head and tail nodes remove all the edge cases.'],
+sol:`<h3>Approach</h3><p>The dict finds a node in O(1). The doubly linked list keeps recency order: most recent at the front, least recent at the back. Every <code>get</code> or <code>put</code> moves the node to the front; eviction removes the node before the tail.</p>
+<div class="analogy">a pile of papers on your desk. Whatever you touch goes on top. When the pile is too tall, the bottom sheet goes in the bin. The dict is your index telling you exactly where each sheet is, so you never dig.</div>
+<p>Interviewers usually want the hand-built version first:</p>
+${code(`class Node:
+    __slots__ = ("key", "val", "prev", "next")
+    def __init__(self, key=0, val=0):
+        self.key, self.val = key, val
+        self.prev = self.next = None
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.map: dict[int, Node] = {}
+        self.head, self.tail = Node(), Node()        # sentinels
+        self.head.next, self.tail.prev = self.tail, self.head
+
+    def _remove(self, node: Node) -> None:
+        node.prev.next = node.next
+        node.next.prev = node.prev
+
+    def _add_front(self, node: Node) -> None:
+        node.prev, node.next = self.head, self.head.next
+        self.head.next.prev = node
+        self.head.next = node
+
+    def get(self, key: int) -> int:
+        node = self.map.get(key)
+        if node is None:
+            return -1
+        self._remove(node)
+        self._add_front(node)
+        return node.val
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.map:
+            self._remove(self.map[key])
+        node = Node(key, value)
+        self.map[key] = node
+        self._add_front(node)
+        if len(self.map) > self.cap:
+            lru = self.tail.prev
+            self._remove(lru)
+            del self.map[lru.key]`)}
+<p>Then mention the Python shortcut, which shows you know the standard library:</p>
+${code(`from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.data = OrderedDict()
+
+    def get(self, key: int) -> int:
+        if key not in self.data:
+            return -1
+        self.data.move_to_end(key)
+        return self.data[key]
+
+    def put(self, key: int, value: int) -> None:
+        self.data[key] = value
+        self.data.move_to_end(key)
+        if len(self.data) > self.cap:
+            self.data.popitem(last=False)`)}
+<h3>Pitfalls</h3><ul><li>Storing only values in the list: the node must hold its <b>key</b>, or you can't delete it from the dict on eviction.</li><li>Updating an existing key without moving it to the front.</li><li>Evicting before inserting when the key already exists (evicts something unnecessarily).</li></ul>
+<h3>Senior follow-ups</h3><ul><li><b>Thread safety:</b> one lock around get/put; or shard into N caches by hash(key) to cut contention.</li><li><b>TTL:</b> store an expiry per node; check on read (lazy) plus a periodic sweep.</li><li><b>Distributed:</b> Redis with <code>maxmemory-policy allkeys-lru</code> (it samples keys, so it's approximate LRU).</li><li><b>LFU</b> instead: dict of key→(value, freq) plus dict of freq→OrderedDict, track min freq.</li></ul>`},
+
+{id:'p6',kind:'Coding',title:'Coin change (fewest coins)',pattern:'Dynamic programming',diff:'Medium',mins:25,
+body:`<p>Given coin denominations <code>coins</code> (unlimited supply of each) and an <code>amount</code>, return the fewest coins that make up the amount, or -1 if it can't be made.</p>
+<div class="ex">coins = [1,2,5], amount = 11 → 3   (5+5+1)
+coins = [2], amount = 3       → -1
+coins = [1,3,4], amount = 6   → 2   (3+3; greedy says 4+1+1 = 3)</div>`,
+hints:['Greedy (always take the biggest coin) fails on [1,3,4] with amount 6. You need to consider every option.','Let <code>dp[a]</code> = fewest coins for amount a. The last coin you used was some c, so <code>dp[a] = 1 + min(dp[a - c])</code> over all coins c ≤ a.'],
+sol:`<h3>Approach (bottom-up DP)</h3><p>Solve every amount from 0 to the target. <code>dp[0] = 0</code>. For each amount, try every coin as the last coin and keep the best. Use <code>amount + 1</code> as "infinity", since no answer can need more coins than that.</p>
+<div class="analogy">climbing a staircase where each step's height is a coin value. To know the fewest moves to stair 11, you only need the best answers for stairs 10, 9 and 6 (one step of size 1, 2 or 5 below). Build from the ground floor up and every answer is ready when you need it.</div>
+${code(`def coin_change(coins: list[int], amount: int) -> int:
+    INF = amount + 1
+    dp = [0] + [INF] * amount
+    for a in range(1, amount + 1):
+        for c in coins:
+            if c <= a and dp[a - c] + 1 < dp[a]:
+                dp[a] = dp[a - c] + 1
+    return dp[amount] if dp[amount] != INF else -1`)}
+<h3>Complexity</h3><p>O(amount × len(coins)) time, O(amount) space.</p>
+<h3>How to present DP in an interview</h3><ol><li>State the subproblem in words: "dp[a] is the fewest coins for amount a".</li><li>State the recurrence and the base case.</li><li>Optionally show top-down first (recursion + <code>@lru_cache</code>), then convert to bottom-up to avoid recursion depth limits.</li></ol>
+<h3>Pitfalls</h3><ul><li>Using <code>float('inf')</code> works but mixing it into ints is sloppy; <code>amount + 1</code> is cleaner.</li><li>Confusing with <b>Coin change II</b> (count the number of ways): there, loop coins on the outside to avoid counting 1+2 and 2+1 twice.</li></ul>`},
+
+{id:'p7',kind:'Coding',title:'Merge contacts from two sources',pattern:'Hash map + union-find · conflict rules',diff:'Medium–Hard',mins:35,
+body:`<p>You get contact records from two systems: <code>crm</code> (the customer's CRM) and <code>enrichment</code> (a data provider). Each record is a dict:</p>
+<div class="ex">{"id": "c1", "email": "Dana@Acme.io", "name": "Dana", "company": "Acme",
+ "phone": "+972-50-111-2233", "updated_at": 100}</div>
+<p>Write <code>merge_contacts(crm, enrichment)</code> that returns one record per real person.</p>
+<p><b>Same person:</b> two records are the same person if their normalized emails match, <i>or</i> their normalized phones match. This is transitive: if A and B share an email and B and C share a phone, A, B and C are one person. Duplicates can also exist inside one source. A record with no email and no phone is never merged.</p>
+<p><b>Normalizing:</b> email is stripped and lowercased; phone keeps digits only. Empty strings count as missing (<code>None</code>).</p>
+<p><b>Conflicts, per field</b> (<code>email</code>, <code>name</code>, <code>company</code>, <code>phone</code>): a value always beats a missing one. If several records have a value, the one with the highest <code>updated_at</code> wins. On a tie, <code>crm</code> beats <code>enrichment</code>, then the smaller <code>id</code> wins. Output values are normalized (stripped name/company; normalized email/phone).</p>
+<p><b>Output:</b> a list of <code>{"ids": [...], "email", "name", "company", "phone"}</code>, where <code>ids</code> is the sorted list of every source id merged in, and the list is sorted by <code>ids[0]</code>.</p>
+<div class="ex">crm = [{"id": "c1", "email": "dana@acme.io",
+        "name": "Dana", "company": "Acme",
+        "phone": None, "updated_at": 100}]
+enrichment = [{"id": "e1", "email": "DANA@acme.io",
+        "name": "Dana Levi", "company": None,
+        "phone": "050-111", "updated_at": 200}]
+→ [{"ids": ["c1", "e1"], "email": "dana@acme.io",
+    "name": "Dana Levi", "company": "Acme",
+    "phone": "050111"}]</div>
+<p class="note">Why this one: it's what an AI go-to-market platform does all day (Alta's "Company Brain" merges 50+ sources), and it's the same problem as Axonius asset correlation. Say that out loud in the interview. Constraints: up to 10⁵ records in total; aim for about O(n).</p>`,
+hints:['Split it into three steps and say them before coding: (1) normalize every record, (2) group the records that are the same person, (3) pick the winning value for each field inside a group.','Grouping by email alone breaks on the chain case (A–B share an email, B–C share a phone). Keep a dict from ("email", value) or ("phone", value) to the first record that had it, and <b>union</b> records that collide. Union-find (disjoint set) does this in near O(1) per merge.','For the conflict rule, sort each group once by (newest first, crm before enrichment, smaller id). Then for each field take the first non-empty value. One sort replaces four separate "who wins" checks.'],
+sol:`<h3>Approach</h3><ol><li><b>Normalize</b> every record once (email lowercased and stripped, phone digits only, empty → None).</li><li><b>Group</b> with union-find: a dict maps each (key type, value) to the first record that had it; any later record with the same key is unioned with it. That handles duplicates inside one source and transitive chains.</li><li><b>Resolve</b> each group: sort it by (newest, crm first, smaller id) and take the first non-empty value for each field.</li><li><b>Sort</b> the output by the smallest id so it's deterministic.</li></ol>
+<div class="analogy">sorting a pile of business cards from two people's desks. You staple cards together whenever two share an email or a phone (stapling to any card in a bundle joins the whole bundle). Then for each bundle you copy each field from the newest card that has it filled in.</div>
+${code(`def merge_contacts(crm: list[dict], enrichment: list[dict]) -> list[dict]:
+    FIELDS = ("email", "name", "company", "phone")
+    recs = [(r, 0) for r in crm] + [(r, 1) for r in enrichment]   # 0 = crm wins ties
+
+    def norm(r):
+        email = (r.get("email") or "").strip().lower() or None
+        phone = "".join(c for c in (r.get("phone") or "") if c.isdigit()) or None
+        name = (r.get("name") or "").strip() or None
+        company = (r.get("company") or "").strip() or None
+        return {"email": email, "name": name, "company": company, "phone": phone}
+
+    parent = list(range(len(recs)))
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    def union(a, b):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[rb] = ra
+
+    clean = [norm(r) for r, _ in recs]
+    seen = {}                      # ("email", v) / ("phone", v) -> first index
+    for i, c in enumerate(clean):
+        for key in ("email", "phone"):
+            if c[key]:
+                k = (key, c[key])
+                if k in seen:
+                    union(seen[k], i)
+                else:
+                    seen[k] = i
+
+    groups = {}
+    for i in range(len(recs)):
+        groups.setdefault(find(i), []).append(i)
+
+    out = []
+    for idxs in groups.values():
+        # best first: newest, then crm before enrichment, then smaller id
+        idxs.sort(key=lambda i: (-recs[i][0]["updated_at"], recs[i][1], recs[i][0]["id"]))
+        merged = {"ids": sorted(recs[i][0]["id"] for i in idxs)}
+        for f in FIELDS:
+            merged[f] = next((clean[i][f] for i in idxs if clean[i][f]), None)
+        out.append(merged)
+    out.sort(key=lambda m: m["ids"][0])
+    return out`)}
+<h3>Complexity</h3><p>O(n · α(n)) for the grouping, which is effectively O(n), plus O(g log g) per group for the sort (tiny groups in practice), and O(n log n) to sort the final output. Space O(n).</p>
+<h3>Pitfalls interviewers look for</h3><ul><li>Grouping only by email: misses the phone chain, and a record with no email gets lost or wrongly merged with every other email-less record (<code>None == None</code>).</li><li>Letting a newer <i>empty</i> value overwrite an older real one.</li><li>Comparing raw emails (<code>Dana@ACME.io</code> vs <code>dana@acme.io</code>).</li><li>Nondeterministic output: dict/set order leaking into the result.</li></ul>
+<h3>Senior follow-ups (have one sentence ready for each)</h3><ul><li><b>Provenance:</b> keep which source and timestamp each field came from, so the UI can explain a value. Axonius did exactly this.</li><li><b>Trust per source and field:</b> e.g. CRM wins on name, enrichment wins on company, whatever the timestamp. Make the rule a config table, not code.</li><li><b>Bad keys:</b> shared inboxes like <code>info@</code> or a switchboard phone would merge unrelated people. Block-list them, or require two matching signals.</li><li><b>Fuzzy matching:</b> name + company similarity as a weaker signal; review uncertain merges instead of auto-merging.</li><li><b>Scale and streaming:</b> new records arrive continuously. Keep the key→cluster index in a store (Redis/DB), make the upsert idempotent, and handle the case where one new record joins two existing clusters.</li></ul>`},
+{id:'d1',kind:'Architecture',title:'Design a rate limiter for a public API',pattern:'Distributed counters · Redis',diff:'Senior',mins:45,
+body:`<p>You run a public REST API for a payments platform behind ~20 stateless gateway servers. Design rate limiting so each API key gets a limit (e.g. 100 requests/second, with higher tiers for big merchants). Peak traffic is about 50,000 requests/second.</p>
+<p>Spend the first 5 minutes asking questions, then drive the design. Have something to say on: the algorithm, where state lives, what happens when that state store fails, and what the client sees.</p>`,
+hints:['Clarify first: per key or per IP? Hard or soft limit? Are bursts OK? How much latency can the limiter add? Single region or several?','Compare fixed window, sliding log, sliding window counter and token bucket. Then: the counters must be shared across 20 servers, and the read-check-write must be atomic.'],
+sol:`<h3>1. Requirements (say them back)</h3><ul><li><b>Functional:</b> limit per API key, configurable per tier; return HTTP 429 with <code>Retry-After</code> and <code>X-RateLimit-Remaining</code> headers.</li><li><b>Non-functional:</b> under 2 ms added latency; accurate across all gateways; the limiter must not take the API down if it fails.</li><li><b>Scale:</b> 50k rps → 50k limiter checks/s. Each key's state is ~50 bytes; even 1M active keys is ~50 MB. Fits in memory easily.</li></ul>
+<h3>2. Pick the algorithm</h3>
+<div class="scroll"><table><thead><tr><th>Algorithm</th><th>Good</th><th>Bad</th></tr></thead><tbody>
+<tr><td>Fixed window counter</td><td>Simplest: INCR + EXPIRE</td><td>2× burst at window boundary</td></tr>
+<tr><td>Sliding log</td><td>Exact</td><td>Stores every timestamp; memory heavy</td></tr>
+<tr><td>Sliding window counter</td><td>Cheap, smooth approximation</td><td>Approximate</td></tr>
+<tr><td><b>Token bucket</b></td><td>Allows controlled bursts, O(1) state (tokens + last time)</td><td>Needs atomic read-modify-write</td></tr>
+</tbody></table></div>
+<p>Choose <b>token bucket</b>: payment clients send in bursts (end-of-day batches), and it's what most API providers use.</p>
+<div class="analogy">a bucket that drips in 100 tokens a second and holds at most, say, 200. Every request takes a token. A quiet client builds up a full bucket and can burst; a client that hammers it drains the bucket and waits for the drip.</div>
+<h3>3. High-level architecture</h3>
+<div class="diagram">Client ──► Load balancer ──► API gateway (×20)
+                               │  limiter middleware
+                               │  1 Redis call per request (Lua)
+                               ▼
+                      Redis Cluster (sharded by API key)
+                               │
+           Rules / tier config ◄── config service, cached in each gateway (30 s)
+                               │
+                       allowed ──► backend services</div>
+<h3>4. Atomic check in Redis</h3><p>Read-then-write from the gateway is a race: two gateways both see 1 token and both allow. A Lua script runs atomically inside Redis:</p>
+${code(`-- KEYS[1] = "rl:{api_key}"   ARGV = capacity, refill_per_sec, now_ms, cost
+local cap  = tonumber(ARGV[1])
+local rate = tonumber(ARGV[2])
+local now  = tonumber(ARGV[3])
+local cost = tonumber(ARGV[4])
+
+local b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')
+local tokens = tonumber(b[1]) or cap
+local ts     = tonumber(b[2]) or now
+
+tokens = math.min(cap, tokens + (now - ts) / 1000 * rate)
+local allowed = 0
+if tokens >= cost then
+  tokens = tokens - cost
+  allowed = 1
+end
+redis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)
+redis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate * 1000) * 2)
+return {allowed, tostring(tokens)}`,'lua')}
+<h3>5. Deep dives a senior should raise</h3><ul>
+<li><b>Redis is down or slow:</b> fail <em>open</em> (allow traffic) with a short timeout (~5 ms) and fall back to a local in-memory bucket of limit/N per gateway. For a payments API, rejecting legitimate payments is worse than a brief over-limit. Say this trade-off explicitly.</li>
+<li><b>Clock skew:</b> gateways pass <code>now</code>; drift between servers is small, or use Redis <code>TIME</code> inside the script.</li>
+<li><b>Hot keys:</b> one giant merchant hammering one shard. Options: higher-tier keys get a local pre-limiter that only syncs to Redis every N ms (accept small inaccuracy).</li>
+<li><b>Multi-region:</b> a global exact counter costs cross-region latency. Usually split the budget per region, or sync asynchronously.</li>
+<li><b>Different costs:</b> a "create payout" call can cost 10 tokens and a "get status" 1.</li>
+<li><b>Observability:</b> metrics for 429s per key and limiter latency; alert if fail-open mode is active.</li></ul>
+<h3>6. Wrap-up line</h3><p>"Token bucket in Redis via an atomic Lua script, one round trip per request, rules cached at the gateway, fail open with a local fallback. Biggest risks are a Redis outage and hot keys, and I've covered both."</p>`},
+
+{id:'d2',kind:'Architecture',title:'Design webhook delivery for a payments platform',pattern:'Async messaging · reliability',diff:'Senior',mins:45,
+body:`<p>Your payments platform must notify merchants about events (<code>payment.succeeded</code>, <code>refund.created</code>, <code>payout.failed</code>…) by POSTing JSON to a URL each merchant registers. Think Stripe webhooks.</p>
+<p>About 10 million events a day, with peaks around 10× the average. Merchant servers are often slow, down, or return errors. A merchant must never miss a payment event. Design the system, including retries, security and what merchants see in their dashboard.</p>`,
+hints:['Where is the event born? If the payment service writes to its DB and <em>then</em> publishes to a queue, what happens if it crashes between the two?','Exactly-once delivery over HTTP is impossible. Promise at-least-once and give merchants a way to de-duplicate. Then: how do you stop one dead merchant endpoint from slowing everyone else?'],
+sol:`<h3>1. Requirements</h3><ul><li><b>Functional:</b> merchants register endpoints and choose event types; events are delivered as signed POSTs; retries for up to ~3 days; a dashboard shows every attempt; manual "resend".</li><li><b>Non-functional:</b> no lost events; at-least-once delivery; one bad endpoint must not delay others; p95 time to first attempt under a few seconds.</li><li><b>Scale:</b> 10M/day ≈ 115 events/s average, ~1,200/s peak. With ~1.5 endpoints per event and retries, plan for ~3–5k HTTP calls/s at peak. Attempt logs: ~20M rows/day → partition by day, keep 30 days.</li></ul>
+<h3>2. High-level architecture</h3>
+<div class="diagram">Payment service ── same DB transaction ──► outbox table
+                                              │
+                               outbox relay (or CDC / Debezium)
+                                              ▼
+                                   Kafka topic: events
+                                              │
+                             Fan-out service: look up subscriptions
+                                              ▼
+                     Kafka topic: deliveries (partition by endpoint_id)
+                                              │
+                    Delivery workers ── HTTPS POST, 10 s timeout, HMAC ──► merchant
+                       │ success → attempts DB
+                       │ failure → retry scheduler (delay queue)
+                       │ gave up → DLQ + disable endpoint + email merchant</div>
+<h3>3. Key decisions and why</h3>
+<p><b>Transactional outbox.</b> Writing to the DB and publishing to Kafka are two separate systems: a crash between them loses the event (or sends one for a payment that rolled back). Writing the event to an <code>outbox</code> table in the <em>same</em> transaction as the payment makes them succeed or fail together; a relay publishes it afterwards.</p>
+<div class="analogy">a restaurant order ticket. The waiter writes the ticket in the same motion as taking the order, and the kitchen works from the tickets. If the waiter trips on the way, the ticket is still on the spike, so no order is lost.</div>
+<p><b>At-least-once + idempotency.</b> Every event has a stable <code>event_id</code> sent in a header. Docs tell merchants to de-duplicate on it. The merchant may get the same event twice; it will never get zero.</p>
+<p><b>Retry schedule:</b> exponential backoff with jitter, e.g. 1 min, 5 min, 30 min, 2 h, 6 h, then every 12 h up to 3 days. Retry on timeouts, connection errors, 5xx and 429; treat other 4xx as a failure but still retry a few times (merchant misconfiguration is common). Delay queue options: Redis sorted set scored by next-attempt time, SQS delay, or tiered Kafka retry topics.</p>
+<p><b>Isolation ("noisy neighbour").</b> Partition deliveries by endpoint, cap concurrency per endpoint, and use a per-endpoint circuit breaker: after N consecutive failures, stop sending live traffic and move that endpoint's events to a slow retry lane. Healthy merchants never wait behind a dead one.</p>
+<h3>4. Data model</h3>
+<div class="scroll"><table><thead><tr><th>Table</th><th>Key columns</th></tr></thead><tbody>
+<tr><td>endpoints</td><td>id, merchant_id, url, secret, event_types[], status (active/disabled)</td></tr>
+<tr><td>events</td><td>id, merchant_id, type, payload (JSONB), created_at</td></tr>
+<tr><td>deliveries</td><td>id, event_id, endpoint_id, status, attempt_count, next_attempt_at</td></tr>
+<tr><td>attempts</td><td>delivery_id, attempted_at, http_status, latency_ms, response_snippet (partitioned by day)</td></tr>
+</tbody></table></div>
+<h3>5. Security</h3><ul><li><b>Signing:</b> header <code>Signature: t=timestamp, v1=HMAC_SHA256(secret, t + "." + body)</code>. Merchants verify it and reject timestamps older than 5 minutes (stops replays).</li><li><b>SSRF:</b> merchants control the URL, so resolve DNS and block private/internal IP ranges, and send from dedicated egress IPs merchants can allow-list.</li><li>Secret rotation: allow two active secrets during rotation.</li></ul>
+${code(`import hmac, hashlib, time
+
+def sign(secret: bytes, body: bytes) -> str:
+    t = str(int(time.time()))
+    mac = hmac.new(secret, f"{t}.".encode() + body, hashlib.sha256).hexdigest()
+    return f"t={t},v1={mac}"`)}
+<h3>6. Ordering</h3><p>Global ordering isn't promised. Partitioning by endpoint gives rough order, but retries break it. Tell merchants to use the object's state/version (or fetch the object via the API) rather than trusting arrival order. That's what Stripe does, and saying so shows real-world awareness.</p>
+<h3>7. Wrap-up line</h3><p>"Outbox so nothing is lost at the source, Kafka for durability and fan-out, partitioned delivery workers with per-endpoint circuit breakers for isolation, backoff retries for 3 days, HMAC signing and SSRF protection, and an attempts log that powers the merchant dashboard and manual replay."</p>`}
+];
+const eq=(call,exp,label)=>({label:label||call,code:`got = ${call}\nexpected = ${exp}\nok = got == expected`});
+const anyOrder=(call,exp,label)=>({label:label||call,code:`got = ${call}\nexpected = ${exp}\nok = got is not None and sorted(got) == sorted(expected)`});
+const raw=(label,code)=>({label,code});
+const LAB={
+p1:{spec:{"label": "n = len(nums), k = 10", "start": 125, "max": 64000, "setup": "def make(n):\n    return [random.randrange(max(1, n // 4)) for _ in range(n)]\ndef fresh(b):\n    return list(b)\ndef run(a):\n    return top_k_frequent(a, 10)\n", "needs_result": true},model:{"t": "O(n) with buckets, or O(n log k) with a heap", "s": "O(n) for the counter and buckets", "why": "Counting is one pass. Every distinct number sits in exactly one bucket, so walking the buckets touches each number once."},demo:'top_k_frequent([1,1,1,2,2,3], 2)',starter:`def top_k_frequent(nums: list[int], k: int) -> list[int]:
+    # your code here
+    pass
+`,tests:[anyOrder('top_k_frequent([1,1,1,2,2,3], 2)','[1, 2]'),anyOrder('top_k_frequent([4,4,-1,-1,-1,7], 1)','[-1]'),anyOrder('top_k_frequent([1], 1)','[1]'),anyOrder('top_k_frequent([5,5,6,6,6,7,7,7,7], 3)','[5, 6, 7]'),
+raw('large input: 100,800 numbers',`nums = [i % 1000 for i in range(100000)] + [7] * 500 + [3] * 300\ngot = top_k_frequent(nums, 2)\nexpected = [7, 3]\nok = got is not None and sorted(got) == sorted(expected)`)]},
+p2:{spec:{"label": "n = len(s), letters a–z", "start": 125, "max": 64000, "setup": "def make(n):\n    return ''.join(random.choice('abcdefghijklmnopqrstuvwxyz') for _ in range(n))\ndef fresh(b):\n    return b\ndef run(a):\n    return length_of_longest_substring(a)\n", "needs_result": true},model:{"t": "O(n)", "s": "O(min(n, alphabet)): at most 26 entries here, so effectively O(1)", "why": "right moves n times and left only ever moves forward, so each character enters and leaves the window at most once."},demo:'length_of_longest_substring("abba")',starter:`def length_of_longest_substring(s: str) -> int:
+    # your code here
+    pass
+`,tests:[eq('length_of_longest_substring("abcabcbb")','3'),eq('length_of_longest_substring("bbbbb")','1'),eq('length_of_longest_substring("pwwkew")','3'),eq('length_of_longest_substring("abba")','2'),eq('length_of_longest_substring("")','0'),eq('length_of_longest_substring("dvdf")','3'),
+eq('length_of_longest_substring("abcdefghijklmnopqrstuvwxyz" * 4000)','26','large input: 104,000 characters')]},
+p3:{spec:{"label": "n = number of intervals", "start": 125, "max": 64000, "setup": "def make(n):\n    return [[s, s + random.randint(0, 20)] for s in (random.randrange(10 * n) for _ in range(n))]\ndef fresh(b):\n    return [x[:] for x in b]\ndef run(a):\n    return merge(a)\n", "needs_result": true},model:{"t": "O(n log n): the sort dominates; the sweep is O(n)", "s": "O(n) for the output list (Python's sort can also use up to O(n) extra)", "why": "Sorting is n log n; after that each interval is looked at once."},demo:'merge([[1,3],[2,6],[8,10]])',starter:`def merge(intervals: list[list[int]]) -> list[list[int]]:
+    # your code here
+    pass
+`,tests:[eq('merge([[1,3],[2,6],[8,10],[15,18]])','[[1,6],[8,10],[15,18]]'),eq('merge([[1,4],[4,5]])','[[1,5]]'),eq('merge([[1,10],[2,3]])','[[1,10]]'),eq('merge([[3,5],[1,2],[2,3]])','[[1,5]]','merge([[3,5],[1,2],[2,3]])  (unsorted input)'),eq('merge([[5,7]])','[[5,7]]'),
+raw('large input: 100,000 separate intervals',`data = [[i, i + 1] for i in range(0, 200000, 2)]\nexpected = [x[:] for x in data]\ndata.reverse()\ngot = merge(data)\nok = got == expected\nexpected_text = "100,000 intervals, unchanged and sorted"\ngot = f"{len(got)} intervals" if isinstance(got, list) else got`)]},
+p4:{spec:{"label": "n = courses, about 2n prerequisites", "start": 125, "max": 64000, "setup": "def make(n):\n    pre = [[i, random.randrange(i)] for i in range(1, n)]\n    for _ in range(n):\n        a = random.randrange(1, n)\n        pre.append([a, random.randrange(a)])\n    return (n, pre)\ndef fresh(b):\n    return (b[0], [e[:] for e in b[1]])\ndef run(a):\n    return find_order(a[0], a[1])\n", "needs_result": true},model:{"t": "O(V + E): every course and every prerequisite edge is handled once", "s": "O(V + E) for the graph, in-degrees and queue", "why": "Each node enters the queue once and each edge decrements an in-degree once."},demo:'find_order(4, [[1,0],[2,0],[3,1],[3,2]])',starter:`def find_order(n: int, prerequisites: list[list[int]]) -> list[int]:
+    # your code here
+    pass
+`,tests:[raw('n=4, [[1,0],[2,0],[3,1],[3,2]]',`n, pre = 4, [[1,0],[2,0],[3,1],[3,2]]\ngot = find_order(n, [p[:] for p in pre])\nexpected_text = "any valid order, e.g. [0, 1, 2, 3]"\nok = _valid_order(n, pre, got)`),
+eq('find_order(2, [[1,0],[0,1]])','[]','n=2, [[1,0],[0,1]]  (cycle)'),
+raw('n=3, no prerequisites',`n, pre = 3, []\ngot = find_order(n, [])\nexpected_text = "all 3 courses in any order"\nok = _valid_order(n, pre, got)`),
+eq('find_order(3, [[1,0],[2,1],[0,2]])','[]','n=3, 3-node cycle'),
+raw('large input: chain of 5,000 courses',`n = 5000\npre = [[i + 1, i] for i in range(n - 1)]\ngot = find_order(n, [p[:] for p in pre])\nok = _valid_order(n, pre, got)\nexpected_text = "[0, 1, 2, ..., 4999]"\ngot = got if not isinstance(got, list) or len(got) < 8 else f"list of {len(got)}"`)]},
+p5:{spec:{"label": "n = number of get/put calls, capacity n/4", "start": 125, "max": 64000, "setup": "def make(n):\n    return (max(1, n // 4), [(random.random() < 0.5, random.randrange(n)) for _ in range(n)])\ndef fresh(b):\n    return b\ndef run(a):\n    cap, ops = a\n    c = LRUCache(cap)\n    for is_get, k in ops:\n        if is_get:\n            c.get(k)\n        else:\n            c.put(k, k)\n    return c\n", "needs_result": false},model:{"t": "O(1) per get/put, so n calls take O(n) in total", "s": "O(capacity): one dict entry and one node per cached key", "why": "The dict finds the node in O(1); unlinking and relinking a node is a fixed number of pointer changes."},demo:'LRUCache(2).get(1)',starter:`class LRUCache:
+    def __init__(self, capacity: int):
+        pass
+
+    def get(self, key: int) -> int:
+        pass
+
+    def put(self, key: int, value: int) -> None:
+        pass
+`,tests:[raw('example from the problem',`c = LRUCache(2)\nout = []\nc.put(1, 1); c.put(2, 2)\nout.append(c.get(1))\nc.put(3, 3)\nout.append(c.get(2))\nc.put(4, 4)\nout += [c.get(1), c.get(3), c.get(4)]\ngot = out\nexpected = [1, -1, -1, 3, 4]\nok = got == expected`),
+raw('updating a key refreshes it',`c = LRUCache(2)\nc.put(1, 1); c.put(2, 2)\nc.put(1, 10)\nc.put(3, 3)\ngot = [c.get(1), c.get(2), c.get(3)]\nexpected = [10, -1, 3]\nok = got == expected`),
+raw('capacity 1',`c = LRUCache(1)\nc.put(1, 1)\nc.put(2, 2)\ngot = [c.get(1), c.get(2)]\nexpected = [-1, 2]\nok = got == expected`),
+raw('get on missing key',`c = LRUCache(3)\ngot = c.get(42)\nexpected = -1\nok = got == expected`),
+raw('large input: 100,000 puts, capacity 1,000',`c = LRUCache(1000)\nfor i in range(100000):\n    c.put(i, i)\n    if i % 7 == 0:\n        c.get(i)\ngot = [c.get(98999), c.get(99000), c.get(99999)]\nexpected = [-1, 99000, 99999]\nok = got == expected`)]},
+p7:{spec:{"label": "n = records per source (half overlap by email)", "start": 125, "max": 64000, "setup": "def make(n):\n    crm = [{'id': f'c{i:06d}', 'email': f'user{i}@x.com', 'name': f'N{i}', 'company': None, 'phone': None, 'updated_at': i} for i in range(n)]\n    en = [{'id': f'e{i:06d}', 'email': f'USER{i}@X.com', 'name': None, 'company': f'Co{i}', 'phone': None, 'updated_at': i + 1} for i in range(0, 2 * n, 2)]\n    return (crm, en)\ndef fresh(b):\n    return b\ndef run(a):\n    return merge_contacts(a[0], a[1])\n", "needs_result": true},model:{"t": "About O(n): near-constant union-find per record, plus O(n log n) for the final sort", "s": "O(n) for normalized copies, the key index and the groups", "why": "Every record is normalized once and looked up in a dict once or twice; each group is sorted once, and groups are small."},demo:'merge_contacts([{"id":"c1","email":"dana@acme.io","name":"Dana","company":"Acme","phone":None,"updated_at":100}], [{"id":"e1","email":"DANA@acme.io","name":"Dana Levi","company":None,"phone":"050-111","updated_at":200}])',starter:`def merge_contacts(crm: list[dict], enrichment: list[dict]) -> list[dict]:
+    # your code here
+    pass
+`,tests:[
+raw('newer value wins, empty never overwrites',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", "dana@acme.io", "Dana", "Acme", "+972-50-111-2233", 100)], [R("e1", "dana@acme.io", "Dana Levi", None, None, 200)])
+expected = [{"ids": ["c1", "e1"], "email": "dana@acme.io", "name": "Dana Levi", "company": "Acme", "phone": "972501112233"}]
+ok = got == expected`),
+raw('email match ignores case and spaces',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", "  Dana@ACME.io ", "Dana", None, None, 1)], [R("e1", "dana@acme.io", None, "Acme", None, 2)])
+expected = [{"ids": ["c1", "e1"], "email": "dana@acme.io", "name": "Dana", "company": "Acme", "phone": None}]
+ok = got == expected`),
+raw('no email: match on phone digits',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", None, "Avi", "Beta", "050-123-4567", 5)], [R("e1", None, "Avi Cohen", None, "0501234567", 3)])
+expected = [{"ids": ["c1", "e1"], "email": None, "name": "Avi", "company": "Beta", "phone": "0501234567"}]
+ok = got == expected`),
+raw('tie on updated_at: crm wins',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", "x@y.com", "CRM name", None, None, 7)], [R("e1", "x@y.com", "Enriched name", None, None, 7)])
+expected = [{"ids": ["c1", "e1"], "email": "x@y.com", "name": "CRM name", "company": None, "phone": None}]
+ok = got == expected`),
+raw('chain: email links c1–e1, phone links e1–c2',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", "a@z.com", "A", None, None, 1), R("c2", None, "A2", None, "111", 2)], [R("e1", "a@z.com", None, None, "111", 3)])
+expected = [{"ids": ["c1", "c2", "e1"], "email": "a@z.com", "name": "A2", "company": None, "phone": "111"}]
+ok = got == expected`),
+raw('no email and no phone: never merged',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c1", None, "Solo", None, None, 1)], [R("e1", "", "Solo", None, "", 1)])
+expected = [{"ids": ["c1"], "email": None, "name": "Solo", "company": None, "phone": None}, {"ids": ["e1"], "email": None, "name": "Solo", "company": None, "phone": None}]
+ok = got == expected`),
+raw('duplicates inside one source',`R = lambda i, email=None, name=None, company=None, phone=None, t=0: {"id": i, "email": email, "name": name, "company": company, "phone": phone, "updated_at": t}
+got = merge_contacts([R("c2", "b@q.com", "Bo", None, None, 9), R("c1", "B@Q.COM", "Bob", "Q Ltd", None, 4)], [])
+expected = [{"ids": ["c1", "c2"], "email": "b@q.com", "name": "Bo", "company": "Q Ltd", "phone": None}]
+ok = got == expected`),
+raw('large input: 20,000 + 20,000 records',`crm = [{"id": f"c{i:05d}", "email": f"user{i}@x.com", "name": f"N{i}", "company": None, "phone": None, "updated_at": i} for i in range(20000)]
+en = [{"id": f"e{i:05d}", "email": f"USER{i}@X.com", "name": None, "company": f"Co{i}", "phone": None, "updated_at": i + 1} for i in range(0, 40000, 2)]
+res = merge_contacts(crm, en)
+expected_text = "30,000 people; first = c00000+e00000 with company Co0"
+ok = isinstance(res, list) and len(res) == 30000 and res[0] == {"ids": ["c00000", "e00000"], "email": "user0@x.com", "name": "N0", "company": "Co0", "phone": None}
+got = f"{len(res)} people; first = {res[0]}" if isinstance(res, list) and res else res`)]},
+p6:{spec:{"label": "n = amount, 5 coin types", "start": 125, "max": 64000, "setup": "def make(n):\n    return n\ndef fresh(b):\n    return b\ndef run(a):\n    return coin_change([1, 5, 10, 25, 37], a)\n", "needs_result": true},model:{"t": "O(amount × number of coins): linear in amount when the coins are fixed", "s": "O(amount) for the dp array", "why": "Each of the amount+1 cells tries every coin once."},demo:'coin_change([1,2,5], 11)',starter:`def coin_change(coins: list[int], amount: int) -> int:
+    # your code here
+    pass
+`,tests:[eq('coin_change([1,2,5], 11)','3'),eq('coin_change([2], 3)','-1'),eq('coin_change([1,3,4], 6)','2','coin_change([1,3,4], 6)  (greedy trap)'),eq('coin_change([1], 0)','0'),eq('coin_change([186,419,83,408], 6249)','20'),
+eq('coin_change([1,5,10,25], 10000)','400','large input: amount 10,000')]}
+};
+const HARNESS=document.getElementById('harness').textContent,MEASURE=document.getElementById('measure').textContent;
+const PYO=new URL('py/',location.href).href;
+let worker=null,readyP=null,mode=null,pyMain=null,workerErr='';
+function status(m){const o=document.getElementById('out');if(o&&o.dataset.busy)o.innerHTML=`<p class="note">${esc(m)}</p>`}
+function bootWorker(){return new Promise((res,rej)=>{let w;
+try{w=new Worker(URL.createObjectURL(new Blob([document.getElementById('wk').textContent],{type:'text/javascript'})))}catch(e){rej(e);return}
+const to=setTimeout(()=>{w.terminate();rej(new Error('background worker did not start in 20 s'))},20000);
+w.onmessage=e=>{const d=e.data;if(d.type==='ready'){clearTimeout(to);worker=w;res()}else if(d.type==='fail'){clearTimeout(to);w.terminate();rej(new Error(d.error))}else if(d.type==='stage')status(d.msg)};
+w.onerror=e=>{clearTimeout(to);w.terminate();rej(new Error(e.message||'background worker failed'))};w.postMessage({type:'init',indexURL:PYO})})}
+function patchFetch(g){if(g.__pf)return;g.__pf=1;const of=g.fetch.bind(g);g.fetch=(u,...a)=>{const s=String(u&&u.url||u);if(s.endsWith('python_stdlib.zip')){const b=atob(g.STDLIB_B64);const arr=new Uint8Array(b.length);for(let i=0;i<b.length;i++)arr[i]=b.charCodeAt(i);return Promise.resolve(new Response(arr,{status:200,headers:{'Content-Type':'application/zip'}}))}return of(u,...a)}}
+function addScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('could not download '+src.split('/').pop()));document.head.appendChild(s)})}
+async function bootMain(){if(!window.STDLIB_B64)await addScript(PYO+'stdlib.js');if(!window.loadPyodide)await addScript(PYO+'pyodide.js');patchFetch(window);pyMain=await loadPyodide({indexURL:PYO})}
+function boot(){if(readyP)return readyP;
+const p=bootWorker().then(()=>{mode='worker'}).catch(e=>{workerErr=String(e&&e.message||e);status('Starting Python inside the page…');return bootMain().then(()=>{mode='main'})});
+readyP=p;p.catch(()=>{if(readyP===p)readyP=null});return p}
+function stopWorker(){if(worker)worker.terminate();worker=null;readyP=null;mode=null}
+async function execute(code,tests,harness=HARNESS,spec='{}'){
+if(mode==='main'){try{pyMain.globals.set('USER_CODE',code);pyMain.globals.set('TESTS_JSON',tests);pyMain.globals.set('SPEC_JSON',spec);pyMain.globals.set('GUARD',true);return{data:await pyMain.runPythonAsync(harness)}}catch(err){return{error:String(err)}}}
+return new Promise(resolve=>{const to=setTimeout(()=>{stopWorker();resolve({timeout:true})},30000);
+worker.onmessage=e=>{if(e.data.type==='result'){clearTimeout(to);resolve(e.data)}};
+worker.postMessage({code,tests,spec,harness})})}
+async function runTests(onlyCode){const p=cur,out=document.getElementById('out'),btn=document.getElementById('run'),btn2=document.getElementById('runc'),ed=document.getElementById('ed');
+btn.disabled=btn2.disabled=true;out.dataset.busy=1;if(!mode)status('Loading Python… the first run downloads it and takes about 5–15 seconds.');
+try{await boot()}catch(err){btn.disabled=btn2.disabled=false;delete out.dataset.busy;if(cur===p)out.innerHTML=`<p class="bad">Python couldn't load in this viewer: ${esc(err.message||err)}${workerErr?` (worker: ${esc(workerErr)})`:''}</p>`;return}
+if(cur!==p)return;status(onlyCode?'Running your code…':'Running tests…');
+const res=await execute(ed.value,onlyCode?'[]':JSON.stringify(LAB[p.id].tests));
+btn.disabled=btn2.disabled=false;delete out.dataset.busy;if(cur!==p)return;
+if(res.timeout){out.innerHTML='<p class="bad">Stopped after 30 seconds and Python was restarted. That usually means an infinite loop.</p>';return}
+if(res.error){out.innerHTML=`<pre>${esc(res.error)}</pre>`;return}
+const r=JSON.parse(res.data);let h='';const po=(s,lab)=>s?`<div class="po"><span>${lab}</span><pre>${esc(s)}</pre></div>`:'';
+if(r.load_error){h=`<p class="sum fail">Your code didn't run</p>`+po(r.stdout,'Printed before the error')+`<pre>${esc(r.load_error)}</pre>`}
+else if(onlyCode){h=`<p class="sum">Ran without errors</p>`+(r.stdout?po(r.stdout,'Output'):`<p class="note">No output. Add a call at the bottom of your file, e.g. <code>print(${esc(LAB[p.id].demo)})</code>, then press Run code again.</p>`)}
+else{const n=r.tests.filter(t=>t.ok).length,all=n===r.tests.length;
+h=`<p class="sum ${all?'pass':'fail'}">${n} of ${r.tests.length} tests passed${all?'. Marked as solved.':''}</p>`+po(r.stdout,'Printed while loading your file (calls at the top level)')+r.tests.map(t=>`<div class="tr"><div class="l"><b>${t.ok?'✓':'✗'} ${esc(t.label)}</b><span>${t.ms} ms</span></div>${t.error?`<pre>${esc(t.error)}</pre>`:t.ok?'':`<div class="v">got:      ${esc(t.got)}\nexpected: ${esc(t.expected)}</div>`}${po(t.stdout||'','Printed during this test')}</div>`).join('');
+if(all&&!done[p.id]){done[p.id]=true;save();drawNav();const db=document.getElementById('db');if(db)db.textContent='Mark unsolved'}}
+out.innerHTML=h}
+function degOf(s){s=(s||'').toLowerCase().replace(/\s+/g,'').replace(/^o\(/,'').replace(/\)$/,'');if(!s)return null;
+if(/\^3|³|n\*n\*n/.test(s))return 3;if(/\^2|²|n\*n|n·n/.test(s))return 2;if(/^(1|logn|log\(n\)|log)$/.test(s))return 0;return /[a-z]/.test(s)?1:null}
+function cls(sl,mem){if(sl==null)return null;if(sl<0.35)return{d:0,t:'O(1) or O(log n)'};if(sl<1.5)return{d:1,t:mem?'O(n)':"about O(n), or O(n log n) (timing can't tell those two apart)"};if(sl<1.75)return{d:1.5,t:'between O(n log n) and O(n²)'};if(sl<2.5)return{d:2,t:'O(n²)'};return{d:3,t:'O(n³) or worse'}}
+const fmtMs=ms=>ms<1?ms.toFixed(3)+' ms':ms<100?ms.toFixed(1)+' ms':Math.round(ms).toLocaleString()+' ms';
+const fmtKb=kb=>kb==null?'–':kb<1024?kb.toFixed(1)+' KB':(kb/1024).toFixed(1)+' MB';
+function cxKey(){return 'ilab-cx-'+cur.id}
+function saveCx(){try{localStorage.setItem(cxKey(),JSON.stringify({t:document.getElementById('cxt').value,s:document.getElementById('cxs').value,w:document.getElementById('cxw').value}))}catch(e){}}
+function loadCx(){let v={};try{v=JSON.parse(localStorage.getItem(cxKey())||'{}')}catch(e){}document.getElementById('cxt').value=v.t||'';document.getElementById('cxs').value=v.s||'';document.getElementById('cxw').value=v.w||''}
+function judge(claim,c,what){const d=degOf(claim);if(!c)return`<div>${what}: not enough data to estimate.</div>`;
+const mine=claim?` You wrote <b>O(${esc(claim)})</b>${d==null?'.':Math.abs(d-c.d)<=0.5?' <span class="ok">✓ matches</span>':` <span class="no">✗ doesn't match: recount your loops</span>`}`:' Write your own answer above to compare.';
+return`<div>${what} grows like <b>${c.t}</b>.${mine}</div>`}
+async function measure(){const p=cur,mo=document.getElementById('mout'),btn=document.getElementById('meas'),ed=document.getElementById('ed');
+btn.disabled=true;const say=m=>{if(cur===p)mo.innerHTML=`<p class="note">${esc(m)}</p>`};
+say(mode?'Measuring…':'Loading Python, then measuring…');
+try{await boot()}catch(err){btn.disabled=false;say("Python couldn't load: "+(err.message||err));return}
+say('Measuring: running your function on bigger and bigger inputs. This takes up to about 15 seconds.');
+const res=await execute(ed.value,'[]',MEASURE,JSON.stringify(LAB[p.id].spec));
+btn.disabled=false;if(cur!==p)return;
+if(res.timeout){mo.innerHTML='<p class="bad">Stopped after 30 seconds and Python was restarted. Something ran far too long, likely an infinite loop. Run the tests first.</p>';return}
+if(res.error){mo.innerHTML=`<pre>${esc(res.error)}</pre>`;return}
+const r=JSON.parse(res.data);if(r.load_error){mo.innerHTML=`<pre>${esc(r.load_error)}</pre>`;return}
+if(!r.rows.length){mo.innerHTML='<p class="bad">Nothing was measured.</p>';return}
+const ct=cls(r.tslope)||(r.stopped&&r.rows.length<3?{d:2.5,t:'too slow to measure past small inputs, which usually means O(n²) or worse'}:null),cs=r.mconst?{d:0,t:'O(1): under 4 KB extra at every size'}:cls(r.mslope,true);
+const mx=Math.max(...r.rows.map(x=>x.ms));
+let h=(r.note?`<p class="bad">${esc(r.note)}</p>`:'')+`<div class="verd">${judge(document.getElementById('cxt').value.trim(),ct,'Time')}${r.mem?judge(document.getElementById('cxs').value.trim(),cs,'Extra memory'):"<div>Memory can't be measured in this viewer.</div>"}</div>`;
+h+=`<p class="note" style="margin:0 0 4px">${esc(LAB[p.id].spec.label)}. Each row doubles n. If the time goes ×2 per row, that's linear; ×4 means quadratic.</p><div class="scroll"><table class="mt"><thead><tr><th>n</th><th>time per call</th><th>×</th><th>extra memory</th><th style="width:30%"></th></tr></thead><tbody>`+
+r.rows.map((x,i)=>`<tr><td class="r">${x.n.toLocaleString()}</td><td class="r">${fmtMs(x.ms)}</td><td class="r">${i&&r.rows[i-1].ms>0.005?'×'+(x.ms/r.rows[i-1].ms).toFixed(1):''}</td><td class="r">${fmtKb(x.kb)}</td><td><div class="bar" style="width:${Math.max(1,x.ms/mx*100).toFixed(1)}%"></div></td></tr>`).join('')+`</tbody></table></div>`;
+if(r.stopped)h+=`<p class="note">Stopped after n = ${r.stopped.toLocaleString()} because the next size would take too long. That alone is a clue about how it grows.</p>`;
+h+=`<p class="note">Timings come from your browser and wobble a little, so trust the trend, not single numbers. Memory counts what your function allocates, not the input.${r.printed?' Your print() output is hidden while measuring.':''}</p>`;
+mo.innerHTML=h}
+function edKeys(e){const t=e.target,s=t.selectionStart,v=t.value;
+if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();const b=document.getElementById('run');if(b&&!b.disabled)runTests(e.shiftKey);return}
+if(t.classList.contains('notes'))return;
+if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();t.setRangeText('    ',s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}
+else if(e.key==='Tab'&&e.shiftKey){e.preventDefault();const ls=v.lastIndexOf('\n',s-1)+1,m=v.slice(ls).match(/^ {1,4}/);if(m){t.setRangeText('',ls,ls+m[0].length,'preserve');t.dispatchEvent(new Event('input'))}}
+else if(e.key==='Enter'){const ls=v.lastIndexOf('\n',s-1)+1,line=v.slice(ls,s),ind=line.match(/^ */)[0]+(/:\s*$/.test(line)?'    ':'');e.preventDefault();t.setRangeText('\n'+ind,s,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}}
+const WEEK=[['Day 1','Top K + sliding window'],['Day 2','Intervals + course schedule'],['Day 3','LRU cache + coin change'],['Day 4','Rate limiter, out loud'],['Day 5','Webhook delivery, out loud'],['Day 6','Redo misses from a blank file'],['Day 7','One coding + one design, timed']];
+document.getElementById('week').innerHTML=WEEK.map(([d,t])=>`<div><b>${d}</b>${t}</div>`).join('');
+let done={};try{done=JSON.parse(localStorage.getItem('ilab-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('ilab-done',JSON.stringify(done))}catch(e){}};
+const nav=document.getElementById('nav'),main=document.getElementById('main');
+let cur=null,hintN=0,t0=0,acc=0,run=false,tick=null;
+function drawNav(){let g='';nav.innerHTML=P.map(p=>{const h=p.kind!==g?`<div class="grp">${p.kind}</div>`:'';g=p.kind;return h+`<button data-id="${p.id}" aria-current="${cur&&cur.id===p.id}"><span>${p.title}</span><span class="done">${done[p.id]?'✓ solved':''}</span></button>`}).join('')}
+function fmt(ms){const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function elapsed(){return acc+(run?Date.now()-t0:0)}
+function drawTimer(){const r=document.getElementById('rd');if(!r)return;const e=elapsed(),lim=cur.mins*60000;r.textContent=fmt(e);const sc=document.getElementById('sc');sc.querySelector('i').style.width=Math.min(100,e/lim*100)+'%';sc.classList.toggle('over',e>lim);document.getElementById('st').textContent=run?'Pause':(e?'Resume':'Start the clock')}
+function show(id){const p=P.find(x=>x.id===id)||P[0];cur=p;hintN=0;acc=0;run=false;clearInterval(tick);
+main.innerHTML=`<h2>${p.title}</h2><div class="meta"><span class="tag">${p.kind}</span><span class="tag">${p.pattern}</span><span class="tag">${p.diff}</span></div>
+<div class="timer"><div class="read"><b id="rd">00:00</b><span>target ${p.mins} min</span></div><div class="scale" id="sc"><i></i></div><div class="btns"><button class="b pri" id="st">Start the clock</button><button class="b" id="rs">Reset</button></div></div>
+${p.body}${LAB[p.id]?`<h3>Your solution</h3><div class="ed"><textarea id="ed" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Python editor"></textarea></div><div class="btns" style="margin-top:8px"><button class="b pri" id="run">Run tests</button><button class="b" id="runc">Run code</button><button class="b" id="rst">Reset code</button></div><p class="note" style="margin:6px 0 0">Debug with <code>print()</code> anywhere: its output shows under each test. <b>Run code</b> runs just your file, so add your own calls at the bottom, e.g. <code>print(${esc(LAB[p.id].demo)})</code>. Ctrl/⌘ + Enter runs the tests, Ctrl/⌘ + Shift + Enter runs your code. Tab indents. Saved in this browser.</p><div id="out"></div>
+<h3>Efficiency</h3><p class="note" style="margin:0 0 8px">Write your analysis as you'd say it in the interview, then measure it. Saved in this browser.</p>
+<div class="cx"><label>Time <span>O(</span><input id="cxt" autocomplete="off" spellcheck="false" placeholder="n log n"><span>)</span></label><label>Space <span>O(</span><input id="cxs" autocomplete="off" spellcheck="false" placeholder="n"><span>)</span></label></div>
+<textarea id="cxw" class="why" rows="3" placeholder="Why? e.g. one pass over nums to count, then each number is touched once more when reading the buckets…"></textarea>
+<div class="btns" style="margin-top:8px"><button class="b pri" id="meas">Measure my code</button><button class="b" id="model">Show the model answer</button></div><div id="mout"></div>`:`<h3>Your design notes</h3><p class="note">Write requirements, numbers, components and trade-offs here before you open the solution. Saved in this browser.</p><div class="ed"><textarea id="ed" class="notes" aria-label="Design notes" placeholder="Requirements…&#10;Scale estimates…&#10;Components…&#10;Trade-offs…"></textarea></div>`}<div id="hs"></div><div class="btns" style="margin-top:16px"><button class="b" id="hb">Show hint 1 of ${p.hints.length}</button><button class="b acc" id="sb">I've tried it: show the solution</button><button class="b" id="db">${done[p.id]?'Mark unsolved':'Mark solved'}</button></div><div id="so"></div>`;
+const ed=document.getElementById('ed'),key='ilab-'+(LAB[p.id]?'code-':'notes-')+p.id;let sv=null;try{sv=localStorage.getItem(key)}catch(e){}
+ed.value=sv!=null?sv:(LAB[p.id]?LAB[p.id].starter:'');let st=null;
+ed.addEventListener('input',()=>{clearTimeout(st);st=setTimeout(()=>{try{localStorage.setItem(key,ed.value)}catch(e){}},400)});
+ed.addEventListener('keydown',edKeys);if(LAB[p.id]){loadCx();for(const id of ['cxt','cxs','cxw'])document.getElementById(id).addEventListener('input',saveCx)}if(LAB[p.id])ed.addEventListener('focus',()=>boot().catch(()=>{}),{once:true});
+drawNav();drawTimer();if(location.hash!=='#'+p.id)history.replaceState(null,'','#'+p.id);main.scrollIntoView({block:'nearest'})}
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.id)});
+main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+if(b.id==='st'){if(run){acc+=Date.now()-t0;run=false;clearInterval(tick)}else{t0=Date.now();run=true;tick=setInterval(drawTimer,500)}drawTimer()}
+else if(b.id==='run'){runTests(false)}
+else if(b.id==='runc'){runTests(true)}
+else if(b.id==='meas'){measure()}
+else if(b.id==='model'){const m=LAB[cur.id].model;document.getElementById('mout').insertAdjacentHTML('afterbegin',`<div class="hint"><b>Model answer.</b> Time: <code>${esc(m.t)}</code>. Space: <code>${esc(m.s)}</code>. ${esc(m.why)}</div>`);b.disabled=true}
+else if(b.id==='rst'){if(b.dataset.arm){const ed=document.getElementById('ed');ed.value=LAB[cur.id].starter;try{localStorage.removeItem('ilab-code-'+cur.id)}catch(e){}delete b.dataset.arm;b.textContent='Reset code'}else{b.dataset.arm=1;b.textContent='Click again to reset';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset code'}},3000)}}
+else if(b.id==='rs'){run=false;acc=0;clearInterval(tick);drawTimer()}
+else if(b.id==='hb'){if(hintN<cur.hints.length){document.getElementById('hs').insertAdjacentHTML('beforeend',`<div class="hint"><b>Hint ${hintN+1}.</b> ${cur.hints[hintN]}</div>`);hintN++;b.textContent=hintN<cur.hints.length?`Show hint ${hintN+1} of ${cur.hints.length}`:'No more hints';b.disabled=hintN>=cur.hints.length}}
+else if(b.id==='sb'){if(run){acc+=Date.now()-t0;run=false;clearInterval(tick);drawTimer()}document.getElementById('so').innerHTML=`<div class="sol">${cur.sol}</div>`;b.disabled=true}
+else if(b.id==='db'){done[cur.id]=!done[cur.id];save();b.textContent=done[cur.id]?'Mark unsolved':'Mark solved';drawNav()}
+else if(b.hasAttribute('data-copy')){try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(err){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)}});
+window.addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(!cur||cur.id!==id)show(id)});
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
